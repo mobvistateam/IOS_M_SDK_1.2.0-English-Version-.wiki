@@ -74,9 +74,7 @@ For frame ads：`- (nonnull instancetype)initWithUnitID:(nonnull NSString *)unit
 For frame ads,you should add `#import <MVSDK/MVTemplate.h>`，`supportedTemplates` is the array of suport template you need，each template has its own `adnum` for its `MVAdTemplateType`,and get the value of `- (void)loadAds` through callback of the delegate.
 * 4.Use the method of MVSDK as follows <br/>
 For native ads：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId forNumAdsRequested:(NSUInteger)numAdsRequested;`<br/>
-
 For template ads：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedTemplates:(nullable NSArray *)templates autoCacheImage:(BOOL)autoCacheImage forNumAdsRequested:(NSUInteger)numAdsRequested;`<br/>
-
 For frame ads：`- (void)preloadNativeFramesWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedFrameTemplates:(nullable NSArray *)templates  autoCacheImage:(BOOL)autoCacheImage forNumFramesRequested:(NSUInteger)numFramesRequested;`<br/>
 For frame ads,you should add `#import <MVSDK/MVTemplate.h>`，`supportedTemplates` is the array of suport template you need，each template has its own `adnum` for its `MVAdTemplateType`.
 * 5.Register the ads view to SDK by calling the `- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign` method or `- (void)registerViewForInteraction:(nonnull UIView *)view withClickableViews:(nonnull NSArray *)clickableViews withCampaign:(nonnull MVCampaign *)campaign` to regist more then one view when you get the ads data,the ad will show when the view is clicked
