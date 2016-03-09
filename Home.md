@@ -79,7 +79,6 @@ For template ads：`- (void)preloadNativeAdsWithUnitId:(nonnull NSString *)unitI
 
 For frame ads：`- (void)preloadNativeFramesWithUnitId:(nonnull NSString *)unitId fbPlacementId:(nullable NSString *)fbPlacementId supportedFrameTemplates:(nullable NSArray *)templates  autoCacheImage:(BOOL)autoCacheImage forNumFramesRequested:(NSUInteger)numFramesRequested;`<br/>
 For frame ads,you should add `#import <MVSDK/MVTemplate.h>`，`supportedTemplates` is the array of suport template you need，each template has its own `adnum` for its `MVAdTemplateType`.
-* 5.得到广告后，通过`- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign`方法来注册广告显示的view到SDK，后续用户在点击这个view的时候会直接跳转广告展示。也可以通过`- (void)registerViewForInteraction:(nonnull UIView *)view withClickableViews:(nonnull NSArray *)clickableViews withCampaign:(nonnull MVCampaign *)campaign`绑定多个可点击的view。
 * 5.Register the ads view to SDK by calling the `- (void)registerViewForInteraction:(nonnull UIView *)view withCampaign:(nonnull MVCampaign )campaign` method or `- (void)registerViewForInteraction:(nonnull UIView *)view withClickableViews:(nonnull NSArray *)clickableViews withCampaign:(nonnull MVCampaign *)campaign` to regist more then one view when you get the ads data,the ad will show when the view is clicked
 * 6.Call `- (void)unregisterView:(nonnull UIView *)view` method if you want to terminate the bound of view and ad
 * 7.The `FBAudienceNetwork.framework` is mandatory for Facebook Ads. The SDK will request Facebook ads if Facebook has been configured on the [M-Portal](http://mmonetization.com/unit) and the SDK will convert the Facebook ads data to `MVCampaign` data structure.
@@ -87,11 +86,57 @@ For frame ads,you should add `#import <MVSDK/MVTemplate.h>`，`supportedTemplate
 * **Sample：**
 ```objective-c
 //Init MVNativeAdManager
+//For native ads
 MVNativeAdManager *adManager = [[MVNativeAdManager alloc] initWithUnitID:unit_native fbPlacementId:fb_id forNumAdsRequested:num presentingViewController:self];
 adManager.delegate = self;
 
+//For template ads
+MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
+MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
+NSArray *temArr = @[template1, template2];
+MVNativeAdManager *adManager = [[MVNativeAdManager alloc] initWithUnitID:unit_native fbPlacementId:fb_id forNumAdsRequested:10 supportedTemplates:temArr autoCacheImage:YES presentingViewController:self];
+adManager.delegate = self;
+
+//For frame ads
+MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
+MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
+NSArray *temArr = @[template1, template2];
+MVNativeAdManager *adManager = [[MVNativeAdManager alloc] initWithUnitID:unit_native fbPlacementId:fb_id forNumframeRequested:10 supportedTemplates:temArr autoCacheImage:YES presentingViewController:self];
+adManager.delegate = self;
+
+
 //prelaod
+//For native ads
 [[MVSDK sharedInstance] preloadNativeAdsWithUnitId:unit_native fbPlacementId:fb_id forNumAdsRequested:num];
+
+//For template ads
+MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
+MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
+NSArray *temArr = @[template1, template2];
+[[MVSDK sharedInstance] preloadNativeAdsWithUnitId:unit_native fbPlacementId:fb_id supportedTemplates:temArr autoCacheImage:YES forNumAdsRequested:10];
+
+//For frame ads
+MVTemplate *template1 = [MVTemplate templateWithType:MVAD_TEMPLATE_BIG_IMAGE adsNum:1];
+MVTemplate *template2 = [MVTemplate templateWithType:MVAD_TEMPLATE_ONLY_ICON adsNum:10];
+NSArray *temArr = @[template1, template2];
+[[MVSDK sharedInstance] preloadNativeFramesWithUnitId:unit_native fbPlacementId:fb_id supportedFrameTemplates:temArr autoCacheImage:YES forNumFramesRequested:10];
+
+//The delegate for frame ads 
+1）Call `setDataList` when you get the data to show in MVNativeFrameScrollView：
+- (void)nativeFramesLoaded:(NSArray *)nativeFrames
+{
+    [self.nativeScrollView setDataList:nativeFrames];
+}
+- (void)nativeFramesFailedToLoadWithError:(NSError *)error
+{
+    [self log:[NSString stringWithFormat:@"Failed to load frame ads, error:%@", error.domain]];
+}
+
+2）The delegate for MVNativeFrameScrollView(for frame ads)：
+- (void)customFrameViewWithSuperView:(nonnull UIView *)superView nativeFrame:(nonnull MVFrame *)nativeFrame atIndex:(NSUInteger)index
+{
+    //Custom the view for return data in each Frame
+}
 
 //laod
 [adManager loadAds];
@@ -114,8 +159,11 @@ adManager.delegate = self;
 * 8.If the `MVWallAdManager` has been created as permanent variable, the `retain count` of `MVWallAdManager` will add `1`when the entrance has been loaded to the view and minus `1` when the view is destroyed. 
 * **Sample：**
 ```objective-c
-//Init MVNativeAdManager
+//Init MVNativeAdManager by modalview
 MVWallAdManager *adManager = [[MVWallAdManager alloc] initWithUnitID:unitid_wall presentingViewController:self];
+
+//Init MVNativeAdManager by push
+MVWallAdManager *adManager = [[MVWallAdManager alloc] initWithUnitID:unitid_wall withNavigationController:self];
 
 //Preload
 [[MVSDK sharedInstance] preloadAppWallAdsWithUnitId:unitid_wall];
