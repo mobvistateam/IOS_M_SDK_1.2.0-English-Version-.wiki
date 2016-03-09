@@ -1,4 +1,4 @@
-Welcome to the IOS_M_SDK_1.0.0 wiki!
+Welcome to the IOS_M_SDK_1.2.0 wiki!
 ###Mobvista SDk M
 
 ###V1.2.0
